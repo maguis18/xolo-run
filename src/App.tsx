@@ -1,15 +1,29 @@
 import { useState } from 'react';
 import { Level1 } from './components/Level1';
+import { Level2 } from './components/Level2';
+import { Level3 } from './components/Level3';
 import { XoloDialog } from './components/XoloDialog';
 import { GameHeader } from './components/GameHeader';
+import { MemorialForm } from './components/MemorialForm';
+import { MemorialForm2 } from './components/MemorialForm2';
 
-type GameScreen = 'welcome' | 'instructions' | 'memorial' | 'game' | 'level1';
+type GameScreen = 'welcome' | 'instructions' | 'memorial' | 'memorial2' | 'memorial3' | 'game' | 'level1' | 'level2' | 'level3';
 
 function App() {
   const [currentScreen, setCurrentScreen] = useState<GameScreen>('welcome');
   const [lives] = useState(3);
   const [xoloMessage, setXoloMessage] = useState('');
   const [showXolo, setShowXolo] = useState(false);
+  const [gameData, setGameData] = useState<{
+    playerName: string;
+    memorialName: string;
+    keywords: [string, string, string];
+  } | null>(null);
+  const [gameData2, setGameData2] = useState<{
+    favoriteMemory: string;
+    specialPlace: string;
+    importantObject: string;
+  } | null>(null);
 
   const renderCurrentScreen = () => {
     switch (currentScreen) {
@@ -17,10 +31,32 @@ function App() {
         return <WelcomeScreen onNext={() => setCurrentScreen('instructions')} />;
       
       case 'instructions':
-        return <InstructionsScreen onNext={() => setCurrentScreen('memorial')} onBack={() => setCurrentScreen('welcome')} />;
+        return <InstructionsScreen 
+          onNext={() => setCurrentScreen('memorial')} 
+          onBack={() => setCurrentScreen('welcome')} 
+          setCurrentScreen={setCurrentScreen}
+          gameData={gameData}
+          gameData2={gameData2}
+          onShowXolo={(message) => {
+            setXoloMessage(message);
+            setShowXolo(true);
+          }}
+        />;
       
       case 'memorial':
-        return <MemorialScreen onBack={() => setCurrentScreen('instructions')} setCurrentScreen={setCurrentScreen} />;
+        return (
+          <MemorialForm 
+            onSubmit={(data) => {
+              setGameData(data);
+              setXoloMessage(`Hola ${data.playerName}, veo que honras a ${data.memorialName}. Caminemos juntos en su memoria.`);
+              setShowXolo(true);
+              setTimeout(() => {
+                setCurrentScreen('level1');
+              }, 4000);
+            }}
+            onBack={() => setCurrentScreen('instructions')}
+          />
+        );
       
       case 'level1':
         return (
@@ -28,20 +64,109 @@ function App() {
             <GameHeader lives={lives} currentLevel={1} />
             <Level1 
               onComplete={() => {
-                setXoloMessage('¡Excelente! Has completado el primer nivel. La vela ilumina tu camino.');
+                const completionMessage = gameData 
+                  ? `¡Excelente ${gameData.playerName}! Has completado el primer nivel. La vela ilumina tu camino hacia ${gameData.memorialName}.`
+                  : '¡Excelente! Has completado el primer nivel. La vela ilumina tu camino.';
+                setXoloMessage(completionMessage);
                 setShowXolo(true);
                 setTimeout(() => {
-                  setCurrentScreen('memorial');
+                  setCurrentScreen('memorial2');
                 }, 4000);
               }}
               onShowXolo={(message) => {
                 setXoloMessage(message);
                 setShowXolo(true);
               }}
+              onBack={() => setCurrentScreen('memorial')}
+              onNextLevel={() => setCurrentScreen('memorial2')}
+            />
+          </div>
+        );
+
+      case 'memorial2':
+        return gameData ? (
+          <MemorialForm2 
+            onSubmit={(data) => {
+              setGameData2(data);
+              setXoloMessage(`Ahora comprendo mejor a ${gameData.memorialName}. Su esencia vive en ${data.specialPlace} y en ${data.importantObject}.`);
+              setShowXolo(true);
+              setTimeout(() => {
+                setCurrentScreen('level2');
+              }, 4000);
+            }}
+            onBack={() => setCurrentScreen('level1')}
+            playerName={gameData.playerName}
+            memorialName={gameData.memorialName}
+          />
+        ) : (
+          <div>Error: Datos del juego no encontrados</div>
+        );
+
+      case 'level2':
+        return (
+          <div>
+            <GameHeader lives={lives} currentLevel={2} />
+            <Level2 
+              onComplete={() => {
+                const completionMessage = gameData 
+                  ? `¡Increíble memoria, ${gameData.playerName}! El pan de muerto alimenta el alma de ${gameData.memorialName}.`
+                  : '¡Increíble memoria! El pan de muerto alimenta el alma.';
+                
+                // Usar gameData2 si está disponible
+                const extraMessage = gameData2 
+                  ? ` Su recuerdo en ${gameData2.specialPlace} se fortalece.`
+                  : '';
+                
+                setXoloMessage(completionMessage + extraMessage);
+                setShowXolo(true);
+                setTimeout(() => {
+                  setCurrentScreen('level3');
+                }, 4000);
+              }}
+              onFail={() => {
+                // Aquí manejarías la pérdida de vida
+                setXoloMessage('No te desanimes. La memoria del corazón es más fuerte que el tiempo.');
+                setShowXolo(true);
+              }}
+              onShowXolo={(message) => {
+                setXoloMessage(message);
+                setShowXolo(true);
+              }}
+              onBack={() => setCurrentScreen('memorial2')}
+              onNextLevel={() => setCurrentScreen('level3')}
             />
           </div>
         );
       
+      case 'level3':
+        return (
+          <div>
+            <GameHeader lives={lives} currentLevel={3} />
+            <Level3 
+              onComplete={() => {
+                const completionMessage = gameData 
+                  ? `¡Increíble ${gameData.playerName}! Has cruzado el río sagrado. La flor de cempasúchil completa tu ofrenda para ${gameData.memorialName}.`
+                  : '¡Increíble! Has cruzado el río sagrado. La flor de cempasúchil completa tu ofrenda.';
+                
+                setXoloMessage(completionMessage);
+                setShowXolo(true);
+                setTimeout(() => {
+                  setCurrentScreen('game'); // Aquí iría la pantalla final
+                }, 4000);
+              }}
+              onFail={() => {
+                setXoloMessage('El río es traicionero, pero tu determinación es más fuerte. Inténtalo de nuevo.');
+                setShowXolo(true);
+              }}
+              onShowXolo={(message) => {
+                setXoloMessage(message);
+                setShowXolo(true);
+              }}
+              onBack={() => setCurrentScreen('level2')}
+            />
+          </div>
+        );
+
       case 'game':
         return <GameScreen onBack={() => setCurrentScreen('memorial')} />;
       
@@ -127,7 +252,14 @@ function WelcomeScreen({ onNext }: { onNext: () => void }) {
 }
 
 // Pantalla de Instrucciones
-function InstructionsScreen({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
+function InstructionsScreen({ onNext, onBack, setCurrentScreen, gameData, gameData2, onShowXolo }: { 
+  onNext: () => void; 
+  onBack: () => void; 
+  setCurrentScreen: (screen: GameScreen) => void;
+  gameData: any;
+  gameData2: any;
+  onShowXolo: (message: string) => void;
+}) {
   return (
     <div className="min-h-screen p-4">
       <div className="floating-petals">
@@ -163,55 +295,91 @@ function InstructionsScreen({ onNext, onBack }: { onNext: () => void; onBack: ()
         <div className="space-y-6 mb-8">
           {/* Nivel 1 */}
           <div className="level-card">
-            <div className="flex items-start space-x-4">
-              <div className="level-icon">🌼</div>
-              <div>
-                <h3 className="text-xl font-bold text-yellow-400 mb-2">
-                  1. Puente de Cempasúchil
-                </h3>
-                <p className="text-yellow-100 mb-2">
-                  Arrastra 7 pétalos de memoria hacia el sendero para formar el camino.
-                </p>
-                <p className="text-sm text-yellow-100 opacity-80">
-                  Recompensa: 🕯️ Vela (Luz que guía)
-                </p>
+            <div className="flex items-start justify-between">
+              <div className="flex items-start space-x-4 flex-1">
+                <div className="level-icon">🌼</div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-yellow-400 mb-2">
+                    1. Puente de Cempasúchil
+                  </h3>
+                  <p className="text-yellow-100 mb-2">
+                    Arrastra 7 pétalos de memoria hacia el sendero para formar el camino.
+                  </p>
+                  <p className="text-sm text-yellow-100 opacity-80">
+                    Recompensa: 🕯️ Vela (Luz que guía)
+                  </p>
+                </div>
               </div>
+              <button 
+                onClick={() => setCurrentScreen('memorial')}
+                className="game-button text-sm px-4 py-2 ml-4"
+              >
+                Iniciar Nivel
+              </button>
             </div>
           </div>
 
           {/* Nivel 2 */}
           <div className="level-card">
-            <div className="flex items-start space-x-4">
-              <div className="level-icon">💀</div>
-              <div>
-                <h3 className="text-xl font-bold text-yellow-400 mb-2">
-                  2. Memoria en Calacas
-                </h3>
-                <p className="text-yellow-100 mb-2">
-                  Encuentra 3 pares de cartas (ofrenda ↔ significado) en 30 segundos.
-                </p>
-                <p className="text-sm text-yellow-100 opacity-80">
-                  Recompensa: 🍞 Pan de Muerto (Alimento del alma)
-                </p>
+            <div className="flex items-start justify-between">
+              <div className="flex items-start space-x-4 flex-1">
+                <div className="level-icon">💀</div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-yellow-400 mb-2">
+                    2. Memoria en Calacas
+                  </h3>
+                  <p className="text-yellow-100 mb-2">
+                    Encuentra 3 pares de cartas (ofrenda ↔ significado) en 30 segundos.
+                  </p>
+                  <p className="text-sm text-yellow-100 opacity-80">
+                    Recompensa: 🍞 Pan de Muerto (Alimento del alma)
+                  </p>
+                </div>
               </div>
+              <button 
+                onClick={() => {
+                  if (!gameData) {
+                    onShowXolo('Primero debes completar el primer nivel y formulario.');
+                  } else {
+                    setCurrentScreen('memorial2');
+                  }
+                }}
+                className="game-button text-sm px-4 py-2 ml-4"
+              >
+                Iniciar Nivel
+              </button>
             </div>
           </div>
 
           {/* Nivel 3 */}
           <div className="level-card">
-            <div className="flex items-start space-x-4">
-              <div className="level-icon">🌊</div>
-              <div>
-                <h3 className="text-xl font-bold text-yellow-400 mb-2">
-                  3. Itzcuintlán (Cruzar el Río)
-                </h3>
-                <p className="text-yellow-100 mb-2">
-                  Haz clic en el momento exacto para saltar 5 piedras consecutivas.
-                </p>
-                <p className="text-sm text-yellow-100 opacity-80">
-                  Recompensa: 🌼 Flor de Cempasúchil (Camino a casa)
-                </p>
+            <div className="flex items-start justify-between">
+              <div className="flex items-start space-x-4 flex-1">
+                <div className="level-icon">🌊</div>
+                <div className="flex-1">
+                  <h3 className="text-xl font-bold text-yellow-400 mb-2">
+                    3. Itzcuintlán (Cruzar el Río)
+                  </h3>
+                  <p className="text-yellow-100 mb-2">
+                    Haz clic en el momento exacto para saltar 5 piedras consecutivas.
+                  </p>
+                  <p className="text-sm text-yellow-100 opacity-80">
+                    Recompensa: 🌼 Flor de Cempasúchil (Camino a casa)
+                  </p>
+                </div>
               </div>
+              <button 
+                onClick={() => {
+                  if (!gameData || !gameData2) {
+                    onShowXolo('Primero debes completar los niveles anteriores y sus formularios.');
+                  } else {
+                    setCurrentScreen('level3');
+                  }
+                }}
+                className="game-button text-sm px-4 py-2 ml-4"
+              >
+                Iniciar Nivel
+              </button>
             </div>
           </div>
         </div>
@@ -261,56 +429,7 @@ function InstructionsScreen({ onNext, onBack }: { onNext: () => void; onBack: ()
   );
 }
 
-// Pantalla Memorial (simplificada)
-function MemorialScreen({ onBack, setCurrentScreen }: { onBack: () => void; setCurrentScreen: (screen: GameScreen) => void }) {
-  return (
-    <div className="min-h-screen flex items-center justify-center p-4">
-      <div className="floating-petals">
-        {Array.from({ length: 8 }, (_, i) => (
-          <div
-            key={i}
-            className="petal"
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 8}s`,
-              animationDuration: `${10 + Math.random() * 4}s`
-            }}
-          >
-            🌼
-          </div>
-        ))}
-      </div>
 
-      <div className="text-center relative z-20 content-fade-in">
-        <div className="xolo-character text-6xl mb-4">🐕</div>
-        <h1 className="text-3xl font-bold title-glow mb-4">
-          Formulario Memorial
-        </h1>
-        <div className="xolo-dialog mb-8 max-w-md">
-          <p className="text-yellow-100 text-lg leading-relaxed">
-            En construcción - aquí irá el formulario para honrar a tu ser querido
-          </p>
-        </div>
-        
-        <div className="space-x-4">
-          <button 
-            onClick={onBack}
-            className="back-button"
-          >
-            Volver
-          </button>
-          <button 
-            onClick={() => setCurrentScreen('level1')}
-            className="game-button"
-          >
-            Ir al Nivel 1
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 // Pantalla de Juego (placeholder)
 function GameScreen({ onBack }: { onBack: () => void }) {

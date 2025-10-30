@@ -11,11 +11,13 @@ interface Petal {
 interface Level1Props {
   onComplete: () => void;
   onShowXolo: (message: string) => void;
+  onBack?: () => void;
+  onNextLevel?: () => void;
 }
 
 const MEMORY_WORDS = ['risa', 'música', 'baile', 'familia', 'cocina', 'abrazo', 'voz'];
 
-export function Level1({ onComplete, onShowXolo }: Level1Props) {
+export function Level1({ onComplete, onShowXolo, onBack, onNextLevel }: Level1Props) {
   const [petals, setPetals] = useState<Petal[]>(() =>
     MEMORY_WORDS.map((word, index) => ({
       id: `petal-${index}`,
@@ -255,6 +257,26 @@ export function Level1({ onComplete, onShowXolo }: Level1Props) {
               💡 <strong>Móvil:</strong> Toca y mantén presionado un pétalo, luego arrástralo al sendero
             </p>
           </div>
+        </div>
+
+        {/* Botones de navegación */}
+        <div className="mt-8 flex justify-center space-x-4">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="back-button"
+            >
+              ← Volver
+            </button>
+          )}
+          {onNextLevel && (
+            <button
+              onClick={onNextLevel}
+              className="game-button"
+            >
+              Siguiente Nivel →
+            </button>
+          )}
         </div>
       </div>
     </div>
