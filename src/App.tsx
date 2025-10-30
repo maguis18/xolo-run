@@ -1,9 +1,15 @@
 import { useState } from 'react';
+import { Level1 } from './components/Level1';
+import { XoloDialog } from './components/XoloDialog';
+import { GameHeader } from './components/GameHeader';
 
-type GameScreen = 'welcome' | 'instructions' | 'memorial' | 'game';
+type GameScreen = 'welcome' | 'instructions' | 'memorial' | 'game' | 'level1';
 
 function App() {
   const [currentScreen, setCurrentScreen] = useState<GameScreen>('welcome');
+  const [lives] = useState(3);
+  const [xoloMessage, setXoloMessage] = useState('');
+  const [showXolo, setShowXolo] = useState(false);
 
   const renderCurrentScreen = () => {
     switch (currentScreen) {
@@ -14,7 +20,27 @@ function App() {
         return <InstructionsScreen onNext={() => setCurrentScreen('memorial')} onBack={() => setCurrentScreen('welcome')} />;
       
       case 'memorial':
-        return <MemorialScreen onNext={() => setCurrentScreen('game')} onBack={() => setCurrentScreen('instructions')} />;
+        return <MemorialScreen onBack={() => setCurrentScreen('instructions')} setCurrentScreen={setCurrentScreen} />;
+      
+      case 'level1':
+        return (
+          <div>
+            <GameHeader lives={lives} currentLevel={1} />
+            <Level1 
+              onComplete={() => {
+                setXoloMessage('¡Excelente! Has completado el primer nivel. La vela ilumina tu camino.');
+                setShowXolo(true);
+                setTimeout(() => {
+                  setCurrentScreen('memorial');
+                }, 4000);
+              }}
+              onShowXolo={(message) => {
+                setXoloMessage(message);
+                setShowXolo(true);
+              }}
+            />
+          </div>
+        );
       
       case 'game':
         return <GameScreen onBack={() => setCurrentScreen('memorial')} />;
@@ -24,7 +50,21 @@ function App() {
     }
   };
 
-  return <div className="App">{renderCurrentScreen()}</div>;
+  const handleXoloComplete = () => {
+    setShowXolo(false);
+  };
+
+  return (
+    <div className="App">
+      {renderCurrentScreen()}
+      
+      <XoloDialog
+        message={xoloMessage}
+        isVisible={showXolo}
+        onComplete={handleXoloComplete}
+      />
+    </div>
+  );
 }
 
 // Pantalla de Bienvenida
@@ -222,7 +262,7 @@ function InstructionsScreen({ onNext, onBack }: { onNext: () => void; onBack: ()
 }
 
 // Pantalla Memorial (simplificada)
-function MemorialScreen({ onNext, onBack }: { onNext: () => void; onBack: () => void }) {
+function MemorialScreen({ onBack, setCurrentScreen }: { onBack: () => void; setCurrentScreen: (screen: GameScreen) => void }) {
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <div className="floating-petals">
@@ -261,10 +301,10 @@ function MemorialScreen({ onNext, onBack }: { onNext: () => void; onBack: () => 
             Volver
           </button>
           <button 
-            onClick={onNext}
+            onClick={() => setCurrentScreen('level1')}
             className="game-button"
           >
-            Continuar (Demo)
+            Ir al Nivel 1
           </button>
         </div>
       </div>
