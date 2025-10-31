@@ -45,19 +45,29 @@ export const XoloDialog: React.FC<XoloDialogProps> = ({
   if (!isVisible) return null;
 
   return (
-    <div className="fixed bottom-4 left-4 right-4 md:left-4 md:right-auto md:max-w-md z-50">
-      <div className="xolo-dialog animate-fade-in">
-        <div className="flex items-start space-x-3">
-          <div className="flex-shrink-0">
-            <div className="w-12 h-12 bg-gradient-to-br from-cempasuchil to-orange-600 rounded-full flex items-center justify-center text-2xl">
-              🐕
-            </div>
+    <div className="fixed bottom-6 left-6 z-50 max-w-lg">
+      <div className="xolo-modern-chat animate-fade-in">
+        {/* Xolo avatar */}
+        <div className="xolo-avatar-container">
+          <div className="xolo-avatar-circle">
+            <span className="xolo-emoji">🐕</span>
           </div>
-          <div className="flex-1">
-            <p className="text-bone-white font-xolo leading-relaxed">
-              {displayedText}
-              {isTyping && <span className="animate-pulse">|</span>}
+          <div className="xolo-online-indicator"></div>
+        </div>
+        
+        {/* Modern chat bubble */}
+        <div className="xolo-chat-bubble">
+          <div className="chat-bubble-header">
+            <span className="xolo-name">🐕 El xolo te saluda:</span>
+          </div>
+          <div className="chat-bubble-message">
+            <p className="message-text">
+              "{displayedText}"
+              {isTyping && <span className="typing-cursor">|</span>}
             </p>
+            <div className="message-signature">
+              — Tu guía espiritual, Xolo
+            </div>
           </div>
         </div>
       </div>
