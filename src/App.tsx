@@ -19,12 +19,20 @@ function App() {
     playerName: string;
     memorialName: string;
     keywords: [string, string, string];
-  } | null>(null);
+  } | null>({
+    playerName: 'Jugador',
+    memorialName: 'Ser Querido',
+    keywords: ['amor', 'recuerdo', 'eternidad']
+  });
   const [gameData2, setGameData2] = useState<{
     favoriteMemory: string;
     specialPlace: string;
     importantObject: string;
-  } | null>(null);
+  } | null>({
+    favoriteMemory: 'Una sonrisa cálida',
+    specialPlace: 'El jardín de casa',
+    importantObject: 'Una fotografía'
+  });
 
   const renderCurrentScreen = () => {
     switch (currentScreen) {
@@ -85,22 +93,20 @@ function App() {
         );
 
       case 'memorial2':
-        return gameData ? (
+        return (
           <MemorialForm2 
             onSubmit={(data) => {
               setGameData2(data);
-              setXoloMessage(`Ahora comprendo mejor a ${gameData.memorialName}. Su esencia vive en ${data.specialPlace} y en ${data.importantObject}.`);
+              setXoloMessage(`Ahora comprendo mejor a ${gameData?.memorialName || 'tu ser querido'}. Su esencia vive en ${data.specialPlace} y en ${data.importantObject}.`);
               setShowXolo(true);
               setTimeout(() => {
                 setCurrentScreen('level2');
               }, 4000);
             }}
             onBack={() => setCurrentScreen('level1')}
-            playerName={gameData.playerName}
-            memorialName={gameData.memorialName}
+            playerName={gameData?.playerName || 'Jugador'}
+            memorialName={gameData?.memorialName || 'Ser Querido'}
           />
-        ) : (
-          <div>Error: Datos del juego no encontrados</div>
         );
 
       case 'level2':
@@ -164,15 +170,13 @@ function App() {
         );
 
       case 'calaverita':
-        return gameData ? (
+        return (
           <CalaveritaEditor 
-            playerName={gameData.playerName}
-            memorialName={gameData.memorialName}
-            keywords={gameData.keywords}
+            playerName={gameData?.playerName || 'Jugador'}
+            memorialName={gameData?.memorialName || 'Ser Querido'}
+            keywords={gameData?.keywords || ['amor', 'recuerdo', 'eternidad']}
             onBack={() => setCurrentScreen('level2')}
           />
-        ) : (
-          <div>Error: Datos del juego no encontrados</div>
         );
 
       case 'game':
@@ -297,6 +301,11 @@ function InstructionsScreen({ onNext, onBack, setCurrentScreen, gameData, gameDa
           <p className="text-yellow-100 text-lg subtitle-glow">
             Tu viaje espiritual tiene dos niveles y una calaverita final
           </p>
+          <div className="bg-green-600 bg-opacity-20 border border-green-400 rounded-lg p-3 mt-4">
+            <p className="text-green-200 text-sm text-center">
+              🧪 <strong>Modo de Prueba:</strong> Puedes acceder a cualquier nivel directamente
+            </p>
+          </div>
         </div>
 
         {/* Niveles */}
@@ -345,13 +354,7 @@ function InstructionsScreen({ onNext, onBack, setCurrentScreen, gameData, gameDa
                 </div>
               </div>
               <button 
-                onClick={() => {
-                  if (!gameData) {
-                    onShowXolo('Primero debes completar el primer nivel y formulario.');
-                  } else {
-                    setCurrentScreen('memorial2');
-                  }
-                }}
+                onClick={() => setCurrentScreen('level2')}
                 className="game-button text-sm px-4 py-2 ml-4"
               >
                 Iniciar Nivel
@@ -377,13 +380,7 @@ function InstructionsScreen({ onNext, onBack, setCurrentScreen, gameData, gameDa
                 </div>
               </div>
               <button 
-                onClick={() => {
-                  if (!gameData || !gameData2) {
-                    onShowXolo('Primero debes completar los niveles anteriores y sus formularios.');
-                  } else {
-                    setCurrentScreen('calaverita');
-                  }
-                }}
+                onClick={() => setCurrentScreen('calaverita')}
                 className="game-button text-sm px-4 py-2 ml-4"
               >
                 Ver Calaverita
