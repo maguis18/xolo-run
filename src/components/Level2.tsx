@@ -30,7 +30,7 @@ export function Level2({ onComplete, onFail, onShowXolo, onBack, onNextLevel }: 
   const [matchedPairs, setMatchedPairs] = useState<string[]>([]);
   const [timeLeft, setTimeLeft] = useState(30);
   const [isGameActive, setIsGameActive] = useState(false);
-  const [isGameStarted, setIsGameStarted] = useState(false);
+
   const timerRef = useRef<number | null>(null);
 
   // Inicializar cartas
@@ -105,7 +105,6 @@ export function Level2({ onComplete, onFail, onShowXolo, onBack, onNextLevel }: 
 
   const startGame = () => {
     console.log('🎮 Iniciando juego...');
-    setIsGameStarted(true);
     setIsGameActive(true);
     setTimeLeft(30);
     setMatchedPairs([]);
@@ -171,10 +170,10 @@ export function Level2({ onComplete, onFail, onShowXolo, onBack, onNextLevel }: 
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 relative overflow-hidden">
+    <div className="min-h-screen p-4">
       {/* Pétalos de fondo */}
       <div className="floating-petals">
-        {Array.from({ length: 8 }, (_, i) => (
+        {Array.from({ length: 12 }, (_, i) => (
           <div
             key={i}
             className="petal"
@@ -190,79 +189,90 @@ export function Level2({ onComplete, onFail, onShowXolo, onBack, onNextLevel }: 
         ))}
       </div>
 
-      {/* Header con vidas y timer */}
-      <div className="absolute top-4 left-4 right-4 z-30">
-        <div className="flex justify-between items-center">
-          {/* Mensaje principal */}
-          <div className="flex-1 text-center">
-            <p className="text-white text-lg font-medium">
-              Los recuerdos viven en tu mente. Encuentra los pares antes de que el tiempo se agote.
-            </p>
-          </div>
-          
-          {/* Vidas */}
-          <div className="flex items-center space-x-2 bg-black bg-opacity-50 rounded-full px-4 py-2">
-            <span className="text-white text-sm font-bold">VIDAS</span>
-            <div className="flex space-x-1">
-              {[1, 2, 3].map((heart) => (
-                <span key={heart} className="text-red-500 text-xl">❤️</span>
-              ))}
+      <div className="max-w-4xl mx-auto py-8 relative z-20 content-fade-in">
+        {/* Header del nivel */}
+        <div className="text-center mb-8">
+          <div className="level-icon text-6xl mb-4">💀</div>
+          <h1 className="text-3xl font-bold title-glow mb-2">
+            Memoria en Calacas
+          </h1>
+          <p className="text-yellow-100 text-lg subtitle-glow">
+            Encuentra los pares de ofrendas sagradas antes de que termine el tiempo
+          </p>
+        </div>
+
+        {/* Barra de progreso superior */}
+        <div className="level-card mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <span className="text-2xl">⏰</span>
+                <span className={`text-2xl font-bold font-mono ${
+                  timeLeft <= 10 ? 'text-red-400 animate-pulse' : 'text-yellow-400'
+                }`}>
+                  {timeLeft.toString().padStart(2, '0')}s
+                </span>
+              </div>
+              <div className="w-px h-8 bg-yellow-400 opacity-30"></div>
+              <div className="flex items-center space-x-2">
+                <span className="text-2xl">🎯</span>
+                <span className="text-xl font-bold text-yellow-400">
+                  {matchedPairs.length}/3 pares encontrados
+                </span>
+              </div>
+            </div>
+            <div className="lives-display">
+              <span className="skull-icon">💀💀💀</span>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Timer central */}
-      <div className="absolute top-20 left-1/2 transform -translate-x-1/2 z-30">
-        <div className="bg-black bg-opacity-70 rounded-2xl px-6 py-3 border-2 border-yellow-500">
-          <div className="flex items-center space-x-2">
-            <span className="text-yellow-500 text-2xl">⏰</span>
-            <span className={`text-3xl font-bold font-mono ${
-              timeLeft <= 10 ? 'text-red-400 animate-pulse' : 'text-yellow-400'
-            }`}>
-              {timeLeft.toString().padStart(2, '0')}s
-            </span>
-          </div>
+        {/* Instrucciones */}
+        <div className="level-card mb-8">
+          <p className="text-yellow-100 text-center text-lg leading-relaxed">
+            Encuentra los pares de ofrendas y sus significados sagrados. 
+            Haz clic en las cartas para voltearlas y descubrir su contenido.
+          </p>
         </div>
-      </div>
 
-      {/* Área principal del juego */}
-      <div className="flex items-center justify-center min-h-screen p-4 pt-32 pb-20">
-        <div className="w-full max-w-xl">
-          {!isGameStarted ? (
+        {/* Área de juego principal */}
+        <div className="level-card">
+          {!isGameActive ? (
             /* Pantalla de inicio */
-            <div className="text-center">
-              <div className="text-8xl mb-6">💀</div>
-              <h1 className="text-4xl font-bold text-white mb-4 title-glow">
-                Memoria en Calacas
-              </h1>
-              <p className="text-gray-300 text-xl mb-8">
-                Encuentra los 3 pares de cartas antes de que termine el tiempo
-              </p>
+            <div className="text-center py-8">
+              <div className="text-6xl mb-6">🎴</div>
+              <h3 className="text-2xl font-bold text-yellow-400 mb-6">
+                ¿Listo para el desafío de memoria?
+              </h3>
               
+              {/* Preview de pares */}
+              <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto mb-8">
+                {MEMORY_PAIRS.map((pair) => (
+                  <div key={pair.id} className="bg-yellow-400 bg-opacity-10 rounded-lg p-4 border border-yellow-400 border-opacity-30">
+                    <div className="text-3xl mb-2">{pair.offering}</div>
+                    <div className="text-sm text-yellow-100 opacity-80">↕️</div>
+                    <div className="text-3xl mb-2">{pair.meaning}</div>
+                    <div className="text-xs text-yellow-100 font-semibold">
+                      {pair.meaningText}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               <button
                 onClick={startGame}
                 className="game-button text-xl px-8 py-4"
               >
                 🎮 Iniciar Juego
               </button>
-
-              {/* Preview de pares */}
-              <div className="mt-8 grid grid-cols-3 gap-4 max-w-md mx-auto">
-                {MEMORY_PAIRS.map(pair => (
-                  <div key={pair.id} className="bg-purple-800 bg-opacity-50 rounded-lg p-3 border border-purple-600">
-                    <div className="text-2xl mb-2">{pair.offering}</div>
-                    <div className="text-lg">{pair.meaning}</div>
-                    <div className="text-xs text-gray-300 mt-1">
-                      {pair.meaningText}
-                    </div>
-                  </div>
-                ))}
-              </div>
             </div>
           ) : (
             /* Área de juego activa */
             <div>
+              <h3 className="text-2xl font-bold text-yellow-400 mb-8 text-center">
+                Encuentra las Parejas
+              </h3>
+
               {/* Grid de cartas - 2 filas x 3 columnas */}
               <div className="memory-game-grid mb-8">
                 {cards.map((card) => (
@@ -275,69 +285,49 @@ export function Level2({ onComplete, onFail, onShowXolo, onBack, onNextLevel }: 
                       ${card.isMatched ? 'matched' : ''}
                       ${!isGameActive ? 'disabled' : ''}
                     `}
-                    style={{ aspectRatio: '1', minHeight: '120px' }}
                   >
                     <div className="memory-card-inner">
                       {/* Parte trasera - Calavera */}
-                      <div className="memory-card-back bg-gradient-to-br from-purple-600 to-purple-800 border-2 border-purple-400">
+                      <div className="memory-card-back">
                         <div className="text-5xl">💀</div>
                       </div>
 
                       {/* Parte delantera - Contenido */}
-                      <div className="memory-card-front bg-gradient-to-br from-purple-600 to-purple-800 border-2 border-purple-400">
+                      <div className="memory-card-front">
                         <div className="text-4xl mb-2">{card.emoji}</div>
-                        <div className="text-sm font-bold text-white">
+                        <div className="text-sm font-bold text-purple-900">
                           {card.content}
                         </div>
-                        {card.type === 'meaning' && (
-                          <div className="text-xs text-purple-200 mt-1">
-                            {MEMORY_PAIRS.find(p => p.id === card.pairId)?.meaningText}
-                          </div>
-                        )}
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* Contador de progreso */}
+              {/* Botón de reinicio */}
               <div className="text-center">
-                <div className="bg-black bg-opacity-50 rounded-full px-6 py-2 inline-block">
-                  <div className="flex items-center space-x-2">
-                    <span className="text-yellow-500 text-xl">⚡</span>
-                    <span className="text-white font-bold">
-                      {matchedPairs.length}/3 pares encontrados
-                    </span>
-                  </div>
-                </div>
+                <button
+                  onClick={startGame}
+                  className="bg-gray-600 hover:bg-gray-500 text-white px-6 py-3 rounded-lg font-bold transition-colors"
+                >
+                  🔄 Reiniciar Juego
+                </button>
               </div>
             </div>
           )}
         </div>
-      </div>
 
-      {/* Botón de reinicio en la esquina inferior derecha */}
-      {isGameStarted && (
-        <div className="absolute bottom-4 right-4 z-30">
-          <button
-            onClick={startGame}
-            className="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition-colors"
-          >
-            🔄 Reiniciar
-          </button>
+        {/* Botones de navegación */}
+        <div className="mt-8 flex justify-center space-x-4">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="back-button"
+            >
+              ← Volver
+            </button>
+          )}
         </div>
-      )}
-
-      {/* Botones de navegación en la esquina inferior izquierda */}
-      <div className="absolute bottom-4 left-4 z-30 flex space-x-2">
-        {onBack && (
-          <button
-            onClick={onBack}
-            className="back-button"
-          >
-            ← Volver
-          </button>
-        )}
       </div>
     </div>
   );

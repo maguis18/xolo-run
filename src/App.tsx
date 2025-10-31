@@ -6,8 +6,9 @@ import { XoloDialog } from './components/XoloDialog';
 import { GameHeader } from './components/GameHeader';
 import { MemorialForm } from './components/MemorialForm';
 import { MemorialForm2 } from './components/MemorialForm2';
+import { CalaveritaEditor } from './components/CalaveritaEditor';
 
-type GameScreen = 'welcome' | 'instructions' | 'memorial' | 'memorial2' | 'memorial3' | 'game' | 'level1' | 'level2' | 'level3';
+type GameScreen = 'welcome' | 'instructions' | 'memorial' | 'memorial2' | 'memorial3' | 'game' | 'level1' | 'level2' | 'level3' | 'calaverita';
 
 function App() {
   const [currentScreen, setCurrentScreen] = useState<GameScreen>('welcome');
@@ -112,15 +113,10 @@ function App() {
                   ? `¡Increíble memoria, ${gameData.playerName}! El pan de muerto alimenta el alma de ${gameData.memorialName}.`
                   : '¡Increíble memoria! El pan de muerto alimenta el alma.';
                 
-                // Usar gameData2 si está disponible
-                const extraMessage = gameData2 
-                  ? ` Su recuerdo en ${gameData2.specialPlace} se fortalece.`
-                  : '';
-                
-                setXoloMessage(completionMessage + extraMessage);
+                setXoloMessage(completionMessage + ' ¡Has completado tu viaje! Ahora es momento de crear tu calaverita.');
                 setShowXolo(true);
                 setTimeout(() => {
-                  setCurrentScreen('level3');
+                  setCurrentScreen('calaverita');
                 }, 4000);
               }}
               onFail={() => {
@@ -165,6 +161,18 @@ function App() {
               onBack={() => setCurrentScreen('level2')}
             />
           </div>
+        );
+
+      case 'calaverita':
+        return gameData ? (
+          <CalaveritaEditor 
+            playerName={gameData.playerName}
+            memorialName={gameData.memorialName}
+            keywords={gameData.keywords}
+            onBack={() => setCurrentScreen('level2')}
+          />
+        ) : (
+          <div>Error: Datos del juego no encontrados</div>
         );
 
       case 'game':
@@ -287,7 +295,7 @@ function InstructionsScreen({ onNext, onBack, setCurrentScreen, gameData, gameDa
             Cómo Jugar
           </h1>
           <p className="text-yellow-100 text-lg subtitle-glow">
-            Tu viaje espiritual tiene tres etapas
+            Tu viaje espiritual tiene dos niveles y una calaverita final
           </p>
         </div>
 
@@ -351,20 +359,20 @@ function InstructionsScreen({ onNext, onBack, setCurrentScreen, gameData, gameDa
             </div>
           </div>
 
-          {/* Nivel 3 */}
+          {/* Calaverita Final */}
           <div className="level-card">
             <div className="flex items-start justify-between">
               <div className="flex items-start space-x-4 flex-1">
-                <div className="level-icon">🌊</div>
+                <div className="level-icon">📜</div>
                 <div className="flex-1">
                   <h3 className="text-xl font-bold text-yellow-400 mb-2">
-                    3. Itzcuintlán (Cruzar el Río)
+                    3. Tu Calaverita Literaria
                   </h3>
                   <p className="text-yellow-100 mb-2">
-                    Haz clic en el momento exacto para saltar 5 piedras consecutivas.
+                    Personaliza y descarga tu homenaje poético con colores, decoraciones y tipografías.
                   </p>
                   <p className="text-sm text-yellow-100 opacity-80">
-                    Recompensa: 🌼 Flor de Cempasúchil (Camino a casa)
+                    Recompensa: 📜 Calaverita Personalizada (Homenaje eterno)
                   </p>
                 </div>
               </div>
@@ -373,12 +381,12 @@ function InstructionsScreen({ onNext, onBack, setCurrentScreen, gameData, gameDa
                   if (!gameData || !gameData2) {
                     onShowXolo('Primero debes completar los niveles anteriores y sus formularios.');
                   } else {
-                    setCurrentScreen('level3');
+                    setCurrentScreen('calaverita');
                   }
                 }}
                 className="game-button text-sm px-4 py-2 ml-4"
               >
-                Iniciar Nivel
+                Ver Calaverita
               </button>
             </div>
           </div>
@@ -391,7 +399,7 @@ function InstructionsScreen({ onNext, onBack, setCurrentScreen, gameData, gameDa
           </h3>
           <div className="lives-display flex items-center space-x-2 mb-2">
             <span className="skull-icon">💀💀💀</span>
-            <span className="text-yellow-100">Tienes 3 vidas para completar todo el viaje</span>
+            <span className="text-yellow-100">Tienes 3 vidas para completar los 2 niveles</span>
           </div>
           <p className="text-sm text-yellow-100 opacity-80">
             Si pierdes todas las vidas, podrás intentar de nuevo con un mensaje alentador del xolo.
@@ -404,8 +412,8 @@ function InstructionsScreen({ onNext, onBack, setCurrentScreen, gameData, gameDa
             Al Completar el Viaje
           </h3>
           <p className="text-yellow-100">
-            Recibirás una calaverita literaria personalizada en honor a tu ser querido, 
-            creada con las palabras que compartiste.
+            Recibirás una calaverita literaria personalizada que podrás decorar con colores, 
+            stickers y tipografías. Podrás descargarla como imagen para compartir o imprimir.
           </p>
         </div>
 
