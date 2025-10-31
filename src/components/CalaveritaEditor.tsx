@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import html2canvas from 'html2canvas';
 
 interface CalaveritaEditorProps {
   playerName: string;
@@ -39,7 +40,9 @@ export function CalaveritaEditor({ playerName, memorialName, keywords, onBack }:
   const [selectedFontSize, setSelectedFontSize] = useState(1);
   const [uploadedImage, setUploadedImage] = useState<string | null>(null);
   const [imageUrl, setImageUrl] = useState('');
+  const [bottomImages, setBottomImages] = useState<(string | null)[]>([null, null, null]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const calaveritaRef = useRef<HTMLDivElement>(null);
 
   // Generar calaverita básica
   const generateCalaverita = () => {
@@ -90,7 +93,39 @@ que el ${keywords[2]} vive en el corazón.`;
   };
 
   const downloadCalaverita = async () => {
-    alert('Función de descarga en desarrollo');
+    if (!calaveritaRef.current) return;
+    
+    try {
+      // Configuración más simple y compatible
+      const canvas = await html2canvas(calaveritaRef.current, {
+        backgroundColor: null,
+        scale: 1,
+        useCORS: true,
+        allowTaint: false,
+        logging: true, // Activar logging para debug
+
+        scrollX: 0,
+        scrollY: 0
+      });
+      
+      // Convertir a blob y descargar
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `calaverita-${memorialName.replace(/\s+/g, '-').toLowerCase()}.png`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }
+      }, 'image/png');
+      
+    } catch (error) {
+      console.error('Error al descargar la calaverita:', error);
+      alert('Hubo un error al descargar la imagen. Inténtalo de nuevo.');
+    }
   };
 
   const shareCalaverita = async () => {
@@ -122,6 +157,30 @@ que el ${keywords[2]} vive en el corazón.`;
   const generateNewCalaverita = () => {
     const newCalaverita = generateCalaverita();
     setCalaverita(newCalaverita);
+  };
+
+  const handleDragStart = (e: React.DragEvent, imageUrl: string) => {
+    e.dataTransfer.setData('text/plain', imageUrl);
+  };
+
+  const handleDrop = (e: React.DragEvent, position: number) => {
+    e.preventDefault();
+    const imageUrl = e.dataTransfer.getData('text/plain');
+    if (imageUrl) {
+      const newBottomImages = [...bottomImages];
+      newBottomImages[position] = imageUrl;
+      setBottomImages(newBottomImages);
+    }
+  };
+
+  const removeBottomImage = (position: number) => {
+    const newBottomImages = [...bottomImages];
+    newBottomImages[position] = null;
+    setBottomImages(newBottomImages);
+  };
+
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
   };
 
   return (
@@ -195,7 +254,9 @@ que el ${keywords[2]} vive en el corazón.`;
               <div className="flex items-center space-x-2">
                 <span className="text-2xl">🎨</span>
                 <span className="text-lg font-bold text-yellow-400">
-                  {uploadedImage ? 'Con imagen' : 'Sin imagen'}
+                  {bottomImages.filter(img => img !== null).length > 0 
+                    ? `${bottomImages.filter(img => img !== null).length} imagen${bottomImages.filter(img => img !== null).length > 1 ? 'es' : ''} debajo`
+                    : 'Sin imágenes debajo'}
                 </span>
               </div>
             </div>
@@ -433,14 +494,38 @@ que el ${keywords[2]} vive en el corazón.`;
                   {/* Fondos */}
                   <div>
                     <label className="block text-yellow-400 font-bold mb-3">Fondo de la Calaverita:</label>
-                    <div className="grid grid-cols-3 gap-3">
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
                       {BACKGROUND_PATTERNS.map((bg, index) => (
                         <button
                           key={index}
-                          onClick={() => setSelectedBg(index)}
-                          className={`h-20 rounded-lg border-2 transition-all ${bg.value} ${
-                            selectedBg === index ? 'border-yellow-400 scale-105 shadow-lg' : 'border-yellow-400 border-opacity-30'
-                          } flex items-center justify-center text-3xl hover:scale-105`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            console.log('Background selected:', bg.name, index);
+                            setSelectedBg(index);
+                          }}
+                          style={{
+                            height: '5rem',
+                            borderRadius: '0.5rem',
+                            border: selectedBg === index ? '3px solid #f59e0b' : '2px solid rgba(250, 204, 21, 0.3)',
+                            cursor: 'pointer',
+                            background: bg.value.includes('orange') ? 'linear-gradient(to bottom right, #fb923c, #eab308, #ea580c)' :
+                                       bg.value.includes('purple') ? 'linear-gradient(to bottom right, #581c87, #7c3aed)' :
+                                       bg.value.includes('pink') ? 'linear-gradient(to bottom right, #db2777, #dc2626)' :
+                                       bg.value.includes('green') ? 'linear-gradient(to bottom right, #15803d, #059669)' :
+                                       bg.value.includes('blue') ? 'linear-gradient(to bottom right, #1e3a8a, #4338ca)' :
+                                       bg.value.includes('yellow') ? 'linear-gradient(to bottom right, #ca8a04, #f59e0b)' :
+                                       'linear-gradient(to bottom right, #fb923c, #ea580c)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '3rem',
+                            transition: 'all 0.3s ease',
+                            transform: selectedBg === index ? 'scale(1.05)' : 'scale(1)',
+                            boxShadow: selectedBg === index ? '0 10px 20px rgba(245, 158, 11, 0.5)' : '0 4px 8px rgba(0, 0, 0, 0.3)',
+                            pointerEvents: 'auto',
+                            zIndex: 20
+                          }}
                           title={bg.name}
                         >
                           {bg.pattern}
@@ -520,49 +605,34 @@ que el ${keywords[2]} vive en el corazón.`;
                     </p>
                   </div>
 
-                  {/* Imágenes sugeridas */}
-                  <div>
-                    <label className="block text-yellow-400 font-bold mb-3">Imágenes sugeridas:</label>
-                    <div className="grid grid-cols-2 gap-3">
-                      {[
-                        { name: 'Cempasúchil', url: 'https://images.unsplash.com/photo-1541963463532-d68292c34d19?w=400' },
-                        { name: 'Altar', url: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400' },
-                        { name: 'Calaveras', url: 'https://images.unsplash.com/photo-1509909756405-be0199881695?w=400' },
-                        { name: 'Velas', url: 'https://images.unsplash.com/photo-1447875569765-2b3db822bec9?w=400' }
-                      ].map((img, index) => (
-                        <button
-                          key={index}
-                          onClick={() => setUploadedImage(img.url)}
-                          className="game-button p-4 text-center"
-                        >
-                          <div className="text-2xl mb-1">🖼️</div>
-                          <div className="text-sm font-bold">{img.name}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+
 
                   {uploadedImage && (
                     <div>
-                      <label className="block text-yellow-400 font-bold mb-3">Vista previa de la imagen:</label>
-                      <div className="relative">
+                      <label className="block text-yellow-400 font-bold mb-3">Tu imagen (arrastrable):</label>
+                      <div 
+                        className="relative cursor-grab active:cursor-grabbing"
+                        draggable
+                        onDragStart={(e) => handleDragStart(e, uploadedImage)}
+                      >
                         <img
                           src={uploadedImage}
                           alt="Imagen subida"
                           className="w-full h-48 object-cover rounded-lg border-2 border-yellow-400 border-opacity-50 shadow-lg"
+                          style={{ pointerEvents: 'none' }}
                         />
-                        <div className="absolute inset-0 bg-black bg-opacity-20 rounded-lg flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                        <div className="absolute top-2 right-2">
                           <button
                             onClick={() => setUploadedImage(null)}
-                            className="back-button rounded-full w-12 h-12 flex items-center justify-center"
+                            className="back-button rounded-full w-8 h-8 flex items-center justify-center text-xs"
                           >
                             ✕
                           </button>
                         </div>
+                        <div className="absolute bottom-2 left-2 bg-black bg-opacity-70 text-yellow-100 text-xs px-2 py-1 rounded">
+                          📱 Arrastra abajo de la calaverita
+                        </div>
                       </div>
-                      <p className="text-xs text-yellow-200 opacity-70 mt-2 text-center">
-                        La imagen aparecerá como fondo sutil en tu calaverita
-                      </p>
                     </div>
                   )}
                 </div>
@@ -579,20 +649,30 @@ que el ${keywords[2]} vive en el corazón.`;
               
               {/* Área de la calaverita */}
               <div className="flex justify-center">
+                <div ref={calaveritaRef} style={{ 
+                  display: 'flex', 
+                  flexDirection: 'column', 
+                  alignItems: 'center', 
+                  gap: '1rem',
+                  padding: '20px',
+                  backgroundColor: '#1a0d2e',
+                  borderRadius: '16px'
+                }}>
                 <div 
-                  className={`relative p-8 rounded-2xl border-4 border-yellow-400 ${BACKGROUND_PATTERNS[selectedBg].value} overflow-hidden shadow-2xl`}
-                  style={{ width: '350px', aspectRatio: '3/4' }}
+                  className="relative p-8 rounded-2xl border-4 border-yellow-400 overflow-hidden shadow-2xl"
+                  style={{ 
+                    width: '350px', 
+                    aspectRatio: '3/4',
+                    background: selectedBg === 0 ? '#f59e0b' : // Cempasúchil
+                               selectedBg === 1 ? '#7c3aed' : // Púrpura Místico
+                               selectedBg === 2 ? '#dc2626' : // Rosa Mexicano
+                               selectedBg === 3 ? '#059669' : // Verde Jade
+                               selectedBg === 4 ? '#4338ca' : // Azul Noche
+                               selectedBg === 5 ? '#f59e0b' : // Dorado Real
+                               '#f59e0b' // Default
+                  }}
                 >
-                  {/* Imagen de fondo si existe */}
-                  {uploadedImage && (
-                    <div className="absolute inset-0 opacity-20">
-                      <img
-                        src={uploadedImage}
-                        alt="Fondo"
-                        className="w-full h-full object-cover rounded-xl"
-                      />
-                    </div>
-                  )}
+
 
 
 
@@ -646,6 +726,120 @@ que el ${keywords[2]} vive en el corazón.`;
                     >
                       Con amor, {playerName}
                     </p>
+                  </div>
+                </div>
+
+              {/* Solo imágenes colocadas para la descarga */}
+              {bottomImages.filter(img => img !== null).length > 0 && (
+                <div className="flex justify-center">
+                  <div style={{ 
+                    display: 'flex', 
+                    flexWrap: 'wrap',
+                    gap: '0.5rem',
+                    justifyContent: 'center',
+                    maxWidth: '350px'
+                  }}>
+                    {bottomImages.filter(img => img !== null).map((image, index) => (
+                      <div key={index} style={{ position: 'relative' }}>
+                        <img
+                          src={image!}
+                          alt={`Imagen ${index + 1} debajo de calaverita`}
+                          style={{
+                            width: '100px',
+                            height: '100px',
+                            objectFit: 'cover',
+                            borderRadius: '0.5rem',
+                            border: '2px solid #f59e0b'
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+                </div>
+              </div>
+
+              {/* Zona de drop para hasta 3 imágenes debajo de la calaverita - Solo para interfaz */}
+              <div className="mt-4 flex justify-center">
+                <div style={{ width: '350px' }}>
+                  <div style={{ 
+                    display: 'grid', 
+                    gridTemplateColumns: 'repeat(3, 1fr)', 
+                    gap: '0.5rem',
+                    marginBottom: '0.5rem'
+                  }}>
+                    {bottomImages.map((image, index) => (
+                      <div
+                        key={index}
+                        onDrop={(e) => handleDrop(e, index)}
+                        onDragOver={handleDragOver}
+                        style={{
+                          height: '100px',
+                          border: image ? '3px solid #22c55e' : '3px dashed rgba(250, 204, 21, 0.5)',
+                          borderRadius: '0.75rem',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: image ? 'rgba(34, 197, 94, 0.1)' : 'rgba(0, 0, 0, 0.2)',
+                          transition: 'all 0.3s ease',
+                          position: 'relative',
+                          cursor: image ? 'default' : 'copy'
+                        }}
+                        className="drop-zone"
+                      >
+                        {image ? (
+                          <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+                            <img
+                              src={image}
+                              alt={`Imagen ${index + 1} debajo de calaverita`}
+                              style={{
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                borderRadius: '0.5rem'
+                              }}
+                            />
+                            <button
+                              onClick={() => removeBottomImage(index)}
+                              style={{
+                                position: 'absolute',
+                                top: '4px',
+                                right: '4px',
+                                width: '20px',
+                                height: '20px',
+                                borderRadius: '50%',
+                                background: '#dc2626',
+                                color: 'white',
+                                border: 'none',
+                                cursor: 'pointer',
+                                fontSize: '10px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center'
+                              }}
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ) : (
+                          <div style={{ textAlign: 'center', color: 'rgba(250, 204, 21, 0.7)' }}>
+                            <div style={{ fontSize: '1.5rem', marginBottom: '0.25rem' }}>📸</div>
+                            <div style={{ fontSize: '0.625rem', fontWeight: 'bold' }}>
+                              Imagen {index + 1}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                  <div style={{ 
+                    textAlign: 'center', 
+                    color: 'rgba(250, 204, 21, 0.7)',
+                    fontSize: '0.75rem',
+                    opacity: 0.8
+                  }}>
+                    Arrastra hasta 3 imágenes aquí
                   </div>
                 </div>
               </div>
